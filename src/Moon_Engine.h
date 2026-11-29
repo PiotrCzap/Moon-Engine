@@ -4,11 +4,11 @@
 #include <stdio.h>
 #include "raylib.h"
 
-void ME_CreateWindow(int size_x, int size_y, const char *title);
+void ME_CreateWindow(int size_x, int size_y, const char *title); // Createing Window
 void ME_Render(void); // Draws the current frame
 void ME_Update(void); // In Every Frame
 void ME_Start(void); // Called once
-Camera2D InitCamera(Vector2 target, float zoom);
+Camera2D InitCamera(const Vector2 target, const float zoom); // Adds Camera2D
 
 #define USE_ECS
 #define USE_OOP
@@ -43,7 +43,7 @@ void ME_CreateWindow(const int size_x, const int size_y, const char *title)
     CloseWindow();
 }
 
-Camera2D InitCamera(Vector2 target, float zoom)
+Camera2D InitCamera(const Vector2 target, const float zoom)
 {
     Camera2D camera = {0};
     camera.target = target;
@@ -72,21 +72,29 @@ void Sprite2D(const Texture2D texture, const Vector2 position, const Vector2 siz
         size.x,
         size.y
     };
-    Vector2 origin = {
-        size.x * 0.5f,
-        size.y * 0.5f
-    };
-    DrawTexturePro(texture, source, dest, origin, rotation, WHITE);
+    //Vector2 origin = {
+    //    size.x * 0.5f,
+    //    size.y * 0.5f
+    //};
+    DrawTexturePro(texture, source, dest, (Vector2){0.0f, 0.0f}, rotation, WHITE);
+}
+
+bool Collision2D(const Rectangle *entity_a, const Rectangle *entity_b)
+{
+    return entity_a->x < entity_b->x + entity_b->width
+    && entity_a->x + entity_a->width > entity_b->x
+    && entity_a->y < entity_b->y + entity_b->height
+    && entity_a->y + entity_a->height > entity_b->y;
 }
 
 typedef struct
 {
     Texture2D texture;
-    Vector2 position;
-    Vector2 size;
+    Rectangle position_and_size;
     float rotation;
     bool flip_h;
     bool flip_v;
+    bool active;
 
 } Entity;
 
