@@ -3,10 +3,12 @@
 
 #include <stdio.h>
 #include "raylib.h"
+#include <stdint.h>
 
 void ME_CreateWindow(int size_x, int size_y, const char *title); // Createing Window
 void ME_Render(void); // Draws the current frame
 void ME_Update(void); // In Every Frame
+void ME_FixedUpdate(void);
 void ME_Start(void); // Called once
 Camera2D InitCamera(const Vector2 target, const float zoom); // Adds Camera2D
 
@@ -19,6 +21,7 @@ Camera2D InitCamera(const Vector2 target, const float zoom); // Adds Camera2D
     
 #elif defined(USE_OOP)
     void Sprite2D(const Texture2D texture, const Vector2 position, const Vector2 size, const float rotation, const bool flip_h, const bool flip_v)
+    void AnimatedSprite2D(const Texture2D *atlas, int *frame, float *timer, const float duration, const int max_frames, const Vector2 position, const Vector2 size);
 #else
     #error "Define USE_ECS or USE_OOP before including Moon_Engine.h"
 #endif
@@ -32,6 +35,13 @@ void ME_CreateWindow(const int size_x, const int size_y, const char *title)
 
     while (!WindowShouldClose())
     {
+        float time = 0.0f;
+        time += GetFrameTime();
+        while (time > 0.02)
+        {
+            time -= GetFrameTime();
+            ME_FixedUpdate();
+        }
         ME_Update();
 
         BeginDrawing();
@@ -72,11 +82,26 @@ void Sprite2D(const Texture2D texture, const Vector2 position, const Vector2 siz
         size.x,
         size.y
     };
-    //Vector2 origin = {
-    //    size.x * 0.5f,
-    //    size.y * 0.5f
-    //};
     DrawTexturePro(texture, source, dest, (Vector2){0.0f, 0.0f}, rotation, WHITE);
+}
+
+void AnimatedSprite2D(const Texture2D *atlas, int *frame, float *timer, const float duration, const int max_frames, const Vector2 position, const Vector2 size)
+{
+
+    *timer += GetFrameTime();
+
+    while (*timer >= duration)
+    {
+        *timer -= duration;
+        *frame += 1;
+        printf("%f\n", *frame);
+    }
+    
+    if (*frame >= max_frames)
+    {
+        *frame = 0;
+        Sprite2D(*atlas, position, size, 0.0f, false, false);
+    }
 }
 
 bool Collision2D(const Rectangle *entity_a, const Rectangle *entity_b)
@@ -97,6 +122,17 @@ typedef struct
     bool active;
 
 } Entity;
+
+typedef struct
+{
+    Texture2D texture;
+    uint16_t frame_pos_x;
+    uint16_t frame_pos_y;
+    uint16_t frame_size_x;
+    uint16_t frame_size_y;
+    uint16_t frames;
+    
+} TextureAtlas;
 
 
 #endif
