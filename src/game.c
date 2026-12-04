@@ -10,6 +10,9 @@ TextureAtlas atlas;
 
 Vector2 old_pos = {0.0f, 0.0f};
 
+int anim_frame = 0;
+float anim_timer = 0.0f;
+
 void ME_Start()
 {
     sprite = LoadTexture("src/sprite 1.png");
@@ -20,10 +23,10 @@ void ME_Start()
     wall.position_and_size = (Rectangle){200.0f, 100.0f, 256.0f, 32.0f};
 
     atlas.texture = LoadTexture("src/sprite 2.png");
-    atlas.frame_pos_x = 0;
-    //atlas.frame_pos_y = 0;
+    atlas.frame_pos_x = 512;
+    atlas.frame_pos_y = 256;
     atlas.frame_size_x = 32;
-    //atlas.frame_size_y = 32;
+    atlas.frame_size_y = 32;
     atlas.frames = 0;
 }
 
@@ -31,7 +34,7 @@ void ME_Render(void)
 {
     Sprite2D(player.texture, (Vector2){player.position_and_size.x, player.position_and_size.y}, (Vector2){player.position_and_size.width, player.position_and_size.height}, 0.0f, false, false);
     Sprite2D(wall.texture, (Vector2){wall.position_and_size.x, wall.position_and_size.y}, (Vector2){wall.position_and_size.width, wall.position_and_size.height}, 0.0f, false, false);
-    
+    AnimatedSprite2D(&atlas.texture, &anim_frame, &anim_timer, 0.5f, 4, (Vector2){ atlas.frame_pos_x, atlas.frame_pos_y }, (Vector2){ atlas.frame_size_x, atlas.frame_size_y });
 }
 
 void ME_FixedUpdate()
@@ -48,10 +51,7 @@ void ME_FixedUpdate()
 
 void ME_Update()
 {
-    static float timer = 0.0f;
-    static int frame = 0;
-    atlas.frames = frame;
-    AnimatedSprite2D(&atlas.texture, &frame, &timer, 4, 1.0f, (Vector2){atlas.frame_pos_x, atlas.frame_pos_y}, (Vector2){atlas.frame_size_x, atlas.frame_size_y});
+    atlas.frames = anim_frame;
     float dt = GetFrameTime();
     if (IsKeyDown(KEY_A))
     {
@@ -69,7 +69,6 @@ void ME_Update()
     {
         player.position_and_size.y += 500.0f * dt;
     }
-    
     
     
     

@@ -85,23 +85,75 @@ void Sprite2D(const Texture2D texture, const Vector2 position, const Vector2 siz
     DrawTexturePro(texture, source, dest, (Vector2){0.0f, 0.0f}, rotation, WHITE);
 }
 
+/** How To Use AnimatedSprite2D
+   AnimatedSprite2D function use in void Render()
+   Create 2 Variables
+   1. int animation_frame = 0;
+   2. float animation_timer = 0.0f;
+   DO NOT TYPE THIS VARIABLES IN ANY FUNCTION MAKE IT GLOBAL
+
+   Create TextureAltas
+   TextureAtlas also make it global DO NOT PUT THIS IN ANY FUNCTION
+   TextureAtlas atlas;
+
+   1. Init TextureAtlas position & size in void Start() function
+   2. In void Update() type: atlas.frames = animation_frame the int variable
+   3. Parameters
+   @param const Texture2D *atlas in this type: &atlas.texture
+   @param int *frame in this type: &animation_frame
+   @param float *timer in this type: &animation_timer
+   @param const float duration in this type: your next frame time
+   @param const int max_frames in this type: your max frames in animation
+   @param const Vector2 position in this type: your AnimatedSprite2D position
+   @param const Vector2 size in this type: your AnimatedSprite2D size
+*/
 void AnimatedSprite2D(const Texture2D *atlas, int *frame, float *timer, const float duration, const int max_frames, const Vector2 position, const Vector2 size)
 {
+    if (atlas == NULL || frame == NULL || timer == NULL) return;
+    if (size.x <= 0.0f || size.y <= 0.0f) return;
+    if (atlas->width <= 0 || atlas->height <= 0) return;
 
-    *timer += GetFrameTime();
+    uint16_t cols = atlas->width / size.x;
+    uint16_t rows = atlas->height / size.y;
+    if (cols <= 0 || rows <= 0) return;
 
-    while (*timer >= duration)
+    int total_frames = (max_frames > 0) ? max_frames : (cols * rows);
+
+    if (duration > 0.0f)
     {
-        *timer -= duration;
-        *frame += 1;
-        printf("%f\n", *frame);
+        *timer += GetFrameTime();
+        while (*timer >= duration)
+        {
+            *timer -= duration;
+            (*frame)++;
+            printf("%d\n", *frame);
+        }
     }
-    
-    if (*frame >= max_frames)
+
+    if (*frame >= total_frames || *frame < 0)
     {
         *frame = 0;
-        Sprite2D(*atlas, position, size, 0.0f, false, false);
     }
+
+    int safe_frame = *frame % (cols * rows);
+    int col = safe_frame % cols;
+    int row = safe_frame / cols;
+
+    Rectangle source = {
+        .x = col * size.x,
+        .y = row * size.y,
+        .width = size.x,
+        .height = size.y
+    };
+
+    Rectangle dest = {
+        .x = position.x,
+        .y = position.y,
+        .width = size.x,
+        .height = size.y
+    };
+
+    DrawTexturePro(*atlas, source, dest, (Vector2){ 0.0f, 0.0f }, 0.0f, WHITE);
 }
 
 bool Collision2D(const Rectangle *entity_a, const Rectangle *entity_b)
